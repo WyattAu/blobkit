@@ -2,3 +2,12 @@
 # cargo-vet audits file
 
 [audits]
+
+# First-party estate crate. The 1.4.0 delta (strict object-key rules:
+# parse_strict/new_strict/is_valid_object_key_strict) was authored and
+# reviewed in WyattAu/validkit (commits 8c49d8a, 278fe7d); the crate is
+# consumed here with default-features off.
+[[audits.validkit]]
+who = "WyattAu <wyatt@wyattau.dev>"
+criteria = "safe-to-deploy"
+version = "1.4.0"

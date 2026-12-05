@@ -1,6 +1,6 @@
 [package]
 name = "blobkit"
-version = "0.4.3"
+version = "0.4.4"
 edition = "2021"
 rust-version = "1.85"
 description = "Typed object storage: BlobStore trait with S3/Local/Memory backends, audit, presigned URLs"
@@ -14,6 +14,9 @@ exclude = ["/target"]
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "fs", "io-util"] }
 async-trait = "0.1"
 thiserror = { version = "2", default-features = false }
+# Key/bucket validation rules (no_std; default features off to match this
+# crate's alloc-only core).
+validkit = { version = "1.4.0", default-features = false }
 bytes = "1"
 serde = { version = "1", features = ["derive"], optional = true }
 chrono = { version = "0.4", features = ["serde"], optional = true }

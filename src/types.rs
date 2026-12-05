@@ -25,7 +25,7 @@ use uuid::Uuid;
 
 /// Validated object key.
 ///
-/// Constraints:
+/// Constraints (enforced through `validkit`'s strict object-key rules):
 /// - non-empty
 /// - length `<= 1024` bytes
 /// - must not contain `..` as a path component
@@ -74,39 +74,14 @@ impl ObjectKey {
     }
 
     fn validate(s: &str) -> Result<(), crate::error::BlobError> {
-        if s.is_empty() {
+        // The rule set lives in validkit (`is_valid_object_key_strict` is
+        // exactly this crate's old hand-rolled checks: base AWS rules plus
+        // the empty-segment ban). The bool form keeps validation
+        // allocation-free; the newtype stays local so `new_unchecked`,
+        // `MAX_LEN` and the `Ord` derive remain blobkit API.
+        if !validkit::is_valid_object_key_strict(s) {
             return Err(crate::error::BlobError::invalid_key(
-                "key must not be empty",
-            ));
-        }
-        if s.len() > Self::MAX_LEN {
-            return Err(crate::error::BlobError::invalid_key(format!(
-                "key length {} exceeds maximum {}",
-                s.len(),
-                Self::MAX_LEN
-            )));
-        }
-        if s.contains('\0') || s.contains('\r') || s.contains('\n') {
-            return Err(crate::error::BlobError::invalid_key(
-                "key must not contain null or control characters",
-            ));
-        }
-        // Reject any ".." path component — prevents directory traversal.
-        for component in s.split('/') {
-            if component == ".." {
-                return Err(crate::error::BlobError::invalid_key(
-                    "key must not contain '..' path component",
-                ));
-            }
-        }
-        // Reject empty segments (e.g. "a//b" or "/leading" or "trailing/")
-        // The empty split result from leading/trailing slashes produces an empty
-        // string component which we treat as invalid except for the trivial case
-        // where the key itself is validated as non-empty; leading slash yields
-        // first component == "" which is considered invalid.
-        if s.starts_with('/') || s.ends_with('/') || s.contains("//") {
-            return Err(crate::error::BlobError::invalid_key(
-                "key must not have empty path segments or leading/trailing slashes",
+                "key must be 1-1024 bytes with no control characters, no '..' traversal, and no empty path segments",
             ));
         }
         Ok(())
@@ -152,10 +127,10 @@ impl AsRef<str> for ObjectKey {
 
 /// Validated S3 bucket name.
 ///
-/// Constraints (subset of AWS rules):
-/// - length `3..=63`
-/// - lower-case alphanumeric and hyphen only
-/// - must start and end with alphanumeric
+/// The AWS baseline (3–63 chars, lowercase alphanumeric plus `-`/`.`, no
+/// IP-like names, no leading/trailing `-`/`.`) is delegated to
+/// `validkit::BucketName`; blobkit keeps one stricter post-check on top —
+/// dots are not allowed.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "serde", serde(transparent))]
@@ -185,30 +160,19 @@ impl BucketName {
     }
 
     fn validate(s: &str) -> Result<(), crate::error::BlobError> {
-        let len = s.len();
-        if !(3..=63).contains(&len) {
-            return Err(crate::error::BlobError::invalid_key(format!(
-                "bucket name length {len} must be between 3 and 63"
-            )));
-        }
-        let bytes = s.as_bytes();
-        // len >= 3 is guaranteed by the check above, so first/last exist.
-        if bytes.first().is_some_and(|b| !b.is_ascii_alphanumeric())
-            || bytes.last().is_some_and(|b| !b.is_ascii_alphanumeric())
-        {
+        // AWS baseline comes from validkit. blobkit is stricter than the AWS
+        // letter in exactly one way — no dots — and validkit accepts dotted
+        // names ("my.bucket"), so that stays a post-parse check. Bucket
+        // construction is per-store, not per-object, so the parsed copy's
+        // allocation cost is negligible.
+        let name = validkit::BucketName::parse(s).map_err(|e| {
+            crate::error::BlobError::invalid_key(format!("invalid bucket name: {e}"))
+        })?;
+        if name.as_str().contains('.') {
             return Err(crate::error::BlobError::invalid_key(
-                "bucket name must start and end with alphanumeric",
+                "bucket name must not contain dots",
             ));
         }
-        for &b in bytes {
-            let ok = b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-';
-            if !ok {
-                return Err(crate::error::BlobError::invalid_key(
-                    "bucket name must contain only lowercase alphanumeric and hyphen",
-                ));
-            }
-        }
-        // Reject consecutive hyphens? Not needed for minimal validation.
         Ok(())
     }
 }

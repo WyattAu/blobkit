@@ -6,6 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-05
+
+### Changed
+
+- **Key and bucket validation now delegate to `validkit`.** The hand-rolled
+  rules in `types.rs` duplicated logic the estate validation kit already
+  owns: `ObjectKey` checks now call `validkit`'s strict object-key rules
+  (identical accept/reject set, allocation-free), and `BucketName` runs the
+  AWS baseline through `validkit::BucketName` with blobkit's stricter
+  no-dot ban kept as a post-parse check (validkit allows dotted names;
+  blobkit never has). No public API or behavior change: every accept/reject
+  outcome is identical, only error message wording differs.
+
+### Added
+
+- `validkit` dependency (`default-features = false`, no_std compatible).
+
 ## [0.4.2] - 2026-09-12
 
 ### Added
