@@ -1,0 +1,14 @@
+# blobkit
+
+> Typed object storage: BlobStore trait with S3/Local/Memory backends, audit, presigned URLs. Part of the WyattAu estate: https://wyattsnotes.wyattau.com
+
+## Crates
+
+- [blobkit](https://docs.rs/blobkit): v0.4.3, Typed object storage: BlobStore trait with S3/Local/Memory backends, audit, presigned URLs
+
+## Docs
+
+- [blobkit site](https://blobkit.wyattau.com/)
+- [Source](https://github.com/WyattAu/blobkit)
+- [Wyatt's Notes hub](https://wyattsnotes.wyattau.com/)
+- [Estate tools](https://tools.wyattau.com/)
