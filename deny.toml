@@ -19,6 +19,16 @@ ignore = [
   # proc-macro-error2 unmaintained (via iai-callgrind-macros; author confirms
   # no further maintenance, no released successor dependency yet).
   "RUSTSEC-2026-0173",
+  # Second-wave dependency-residue sweep (2026-12): unmaintained crates with
+  # no safe upgrade (patched = []). Owner: WyattAu estate ops (expires 2027-03-04).
+  # chrono unmaintained (all versions; advisory recommends jiff/time) — enters
+  # via blobkit's own dep + object_store.
+  "RUSTSEC-2026-0543",
+  # humantime unmaintained (wraps chrono) — enters via object_store only.
+  "RUSTSEC-2026-0542",
+  # pin-utils unmaintained (archived by rust-lang; replacement = core::pin! /
+  # pin-project) — enters exclusively via aws-smithy-* crates.
+  "RUSTSEC-2026-0441",
 ]
 
 [licenses]
