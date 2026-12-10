@@ -11,7 +11,7 @@ categories = ["filesystem"]
 exclude = ["/target"]
 
 [dependencies]
-tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "fs", "io-util"] }
+tokio = { version = "1", features = ["rt", "macros", "sync", "io-util"] }
 async-trait = "0.1"
 thiserror = { version = "2", default-features = false }
 # Key/bucket validation rules (no_std; default features off to match this
@@ -95,3 +95,9 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [package.metadata.layers]
 tier = "L2"
+
+# wasm32-unknown-unknown (Cloudflare Workers): tokio rejects rt-multi-thread
+# on this target. Host-only.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies.tokio]
+version = "1"
+features = ["rt-multi-thread", "fs"]
