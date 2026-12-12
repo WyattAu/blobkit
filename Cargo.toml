@@ -55,7 +55,7 @@ iai-callgrind = "0.16"
 
 [features]
 default = ["std", "memory"]
-std = ["thiserror/std", "tokio/io-util", "tokio/fs", "tokio/sync"]
+std = ["thiserror/std", "tokio/io-util", "tokio/sync"]
 serde = ["dep:serde"]
 chrono = ["dep:chrono"]
 s3 = ["dep:aws-sdk-s3", "dep:aws-config", "dep:aws-smithy-types", "dep:aws-smithy-runtime-api", "dep:url"]
@@ -101,3 +101,8 @@ tier = "L2"
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies.tokio]
 version = "1"
 features = ["rt-multi-thread", "fs"]
+
+# tokio/fs is not supported on wasm (the local store is native-only;
+# wasm uses the memory store).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+tokio = { version = "1", features = ["fs"] }
