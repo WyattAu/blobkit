@@ -11,7 +11,7 @@ categories = ["filesystem"]
 exclude = ["/target"]
 
 [dependencies]
-tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "fs", "io-util"] }
+tokio = { version = "1", features = ["rt", "macros", "sync", "io-util"] }
 async-trait = "0.1"
 thiserror = { version = "2", default-features = false }
 # Key/bucket validation rules (no_std; default features off to match this
@@ -55,7 +55,7 @@ iai-callgrind = "0.16"
 
 [features]
 default = ["std", "memory"]
-std = ["thiserror/std", "tokio/io-util", "tokio/fs", "tokio/sync"]
+std = ["thiserror/std", "tokio/io-util", "tokio/sync"]
 serde = ["dep:serde"]
 chrono = ["dep:chrono"]
 s3 = ["dep:aws-sdk-s3", "dep:aws-config", "dep:aws-smithy-types", "dep:aws-smithy-runtime-api", "dep:url"]
@@ -95,3 +95,8 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [package.metadata.layers]
 tier = "L2"
+
+# tokio/fs is not supported on wasm (the local store is native-only;
+# wasm uses the memory store).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+tokio = { version = "1", features = ["fs", "rt-multi-thread"] }

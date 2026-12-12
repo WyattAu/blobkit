@@ -76,6 +76,7 @@
 extern crate alloc;
 
 pub mod error;
+#[cfg(not(target_family = "wasm"))]
 pub mod local;
 pub mod memory;
 pub mod s3;
